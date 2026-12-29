@@ -17,7 +17,7 @@ A single self-contained Google Colab notebook loads the UCI Wine Quality dataset
 - **Regression:** Linear Regression, KNN, SVR (RBF), Decision Tree, Random Forest, Gradient Boosting, XGBoost
 - Distance/margin-based models use scaled features; tree-based models use raw features
 
-## Results (current run)
+## Results 
 | Task | Best model (selection rule) | Key test metrics |
 |---|---|---|
 | Classification — good vs not good | **KNN** (best F1) | F1 **0.520** · ROC-AUC 0.813 · Accuracy 0.844 |
