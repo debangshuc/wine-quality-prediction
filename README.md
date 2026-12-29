@@ -1,1 +1,37 @@
-# wine-quality-prediction
+# Wine Quality Prediction
+
+Basic machine learning project (college / IBM joint internship) that predicts wine quality from physicochemical lab measurements.
+
+A single self-contained Google Colab notebook loads the UCI Wine Quality dataset (red + white), explores the data, trains and compares a few standard models for **binary classification** (good vs not-good) and **regression** (numeric quality score), saves the best models, and shows an example prediction.
+
+## Dataset
+- **Source:** [UCI Machine Learning Repository — Wine Quality](https://archive.ics.uci.edu/dataset/186/wine+quality) (Cortez et al., 2009)
+- **Samples:** 1,599 red + 4,898 white vinho verde wines, downloaded at runtime
+- **Features:** 11 physicochemical properties + wine type
+- **Target:** `quality` score (3–9)
+- **Classification label:** `good` if `quality >= 7`, else `not good`
+
+## Models compared
+- **Classification:** Logistic Regression, KNN, SVM (RBF), Decision Tree, Random Forest, Gradient Boosting, XGBoost
+- **Regression:** Linear Regression, KNN, SVM, Decision Tree, Random Forest, Gradient Boosting, XGBoost
+
+## Repository structure
+```
+wine-quality-prediction/
+├── README.md
+├── wine_quality_prediction.ipynb   # main deliverable (to be created)
+├── models/                         # trained artifacts (generated, git-ignored)
+└── .gitignore
+```
+
+## Run in Colab
+The notebook will live at `wine_quality_prediction.ipynb` in the repo root. Once added, open it in Google Colab and choose **Runtime → Run all** — no uploads or setup needed.
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/debangshuc/wine-quality-prediction/blob/main/wine_quality_prediction.ipynb)
+
+## Status
+- [x] Project setup and README
+- [ ] Notebook: setup, data loading, EDA, preprocessing
+- [ ] Notebook: classification & regression comparisons
+- [ ] Notebook: model saving, example prediction, conclusion
+- [ ] Full Colab run, README update, push
