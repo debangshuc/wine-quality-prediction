@@ -36,40 +36,14 @@ wine-quality-prediction/
 │   ├── winequality-red.csv         # 1,599 red wine samples
 │   └── winequality-white.csv       # 4,898 white wine samples
 ├── wine_quality_prediction.ipynb   # main deliverable (complete)
-├── checks/
-│   ├── check_m2.py                 # blocker: verifies M2 is reached
-│   ├── check_m3.py                 # blocker: verifies M3 is reached
-│   ├── check_m4.py                 # blocker: verifies M4 is reached
-│   └── check_m5.py                 # blocker: final release verification
+├── test.py                         # end-to-end verification check
 ├── models/                         # trained artifacts (generated, git-ignored)
 └── .gitignore
 ```
 
 ## Run in Colab
-Open `wine_quality_prediction.ipynb` in Google Colab and choose **Runtime → Run all** — no uploads or setup needed. The notebook loads the dataset from `data/` inside this repo; if it is opened as a standalone copy without the repo files (e.g., directly from the Colab badge), the loader downloads raw copies from this repo automatically. That standalone fallback is verified by `checks/check_m5.py`.
+Open `wine_quality_prediction.ipynb` in Google Colab and choose **Runtime → Run all** — no uploads or setup needed. The notebook loads the dataset from `data/` inside this repo; if it is opened as a standalone copy without the repo files (e.g., directly from the Colab badge), the loader downloads raw copies from this repo automatically.
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/debangshuc/wine-quality-prediction/blob/main/wine_quality_prediction.ipynb)
 
-## Milestone blockers
-Each milestone has a blocker script that validates the notebook and exits non-zero if the milestone is not reached. Run locally from the repo root (requires Python 3.15.3 with `numpy`, `pandas`, `matplotlib`, `seaborn`, `scikit-learn`, `xgboost`, `joblib`, and `nbformat`):
-
-```bash
-python checks/check_m2.py
-python checks/check_m3.py
-python checks/check_m4.py
-python checks/check_m5.py
-```
-
-| Milestone | Blocker | What it checks |
-|---|---|---|
-| M2 — setup, data loading, EDA, preprocessing | `checks/check_m2.py` | Notebook structure, top-to-bottom execution, data shapes, duplicate removal, stratified split, scaler fitted on train only, rendered charts |
-| M3 — classification & regression comparisons | `checks/check_m3.py` | Section order, all models present and fitted on the right feature set, valid/consistent metric tables, correct F1/R² sorting and best-model selection, performance floors, XGBoost availability handling, evaluation charts |
-| M4 — model saving, example prediction, conclusion | `checks/check_m4.py` | All 9 sections ordered, joblib artifacts exist/load/reproduce test predictions and scaler transform, example prediction and helper work for red + white wines and reject bad input, conclusion covers findings, best models, limitations, artifacts |
-| M5 — final release verification | `checks/check_m5.py` | Python 3.15.x interpreter, M2–M4 blockers pass in fresh subprocesses, and a standalone Colab-style run in an empty folder downloads data via the GitHub fallback, renders all 9 charts, and creates the data + model artifacts |
-
-## Status
-- [x] Project setup, README and dataset
-- [x] M2 — Notebook: setup, data loading, EDA, preprocessing (`checks/check_m2.py` passes, 17 checks)
-- [x] M3 — Notebook: classification & regression comparisons (`checks/check_m3.py` passes, 22 checks)
-- [x] M4 — Notebook: model saving, example prediction, conclusion (`checks/check_m4.py` passes, 20 checks)
-- [x] M5 — Final release verification (`checks/check_m5.py` passes, 8 checks: all blockers + standalone Colab-style run with GitHub data fallback)
+To verify the project locally (Python 3.15.3), run `python test.py` from the repo root; it checks the notebook, results, saved artifacts, and the standalone fallback.
