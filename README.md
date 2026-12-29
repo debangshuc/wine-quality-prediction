@@ -50,7 +50,7 @@ Open `wine_quality_prediction.ipynb` in Google Colab and choose **Runtime → Ru
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/debangshuc/wine-quality-prediction/blob/main/wine_quality_prediction.ipynb)
 
 ## Milestone blockers
-Each milestone has a blocker script that validates the notebook and exits non-zero if the milestone is not reached. Run locally from the repo root (requires Python 3.12 with `numpy`, `pandas`, `matplotlib`, `seaborn`, `scikit-learn`, `xgboost`, `joblib`, and `nbformat`):
+Each milestone has a blocker script that validates the notebook and exits non-zero if the milestone is not reached. Run locally from the repo root (requires Python 3.15.3 with `numpy`, `pandas`, `matplotlib`, `seaborn`, `scikit-learn`, `xgboost`, `joblib`, and `nbformat`):
 
 ```bash
 python checks/check_m2.py
