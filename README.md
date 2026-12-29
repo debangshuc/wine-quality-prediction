@@ -23,19 +23,32 @@ wine-quality-prediction/
 ├── data/
 │   ├── winequality-red.csv         # 1,599 red wine samples
 │   └── winequality-white.csv       # 4,898 white wine samples
-├── wine_quality_prediction.ipynb   # main deliverable (to be created)
+├── wine_quality_prediction.ipynb   # main deliverable (M2 complete)
+├── checks/
+│   └── check_m2.py                 # blocker: verifies M2 is reached
 ├── models/                         # trained artifacts (generated, git-ignored)
 └── .gitignore
 ```
 
 ## Run in Colab
-The notebook will live at `wine_quality_prediction.ipynb` in the repo root. Once added, open it in Google Colab and choose **Runtime → Run all** — no uploads or setup needed.
+Open `wine_quality_prediction.ipynb` in Google Colab and choose **Runtime → Run all** — no uploads or setup needed. The notebook loads the dataset from `data/` inside this repo; if it is opened as a standalone copy without the repo files, the loader downloads raw copies automatically.
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/debangshuc/wine-quality-prediction/blob/main/wine_quality_prediction.ipynb)
 
+## Milestone blockers
+Each milestone has a blocker script that validates the notebook and exits non-zero if the milestone is not reached. Run locally from the repo root (requires the packages listed above):
+
+```bash
+python checks/check_m2.py
+```
+
+| Milestone | Blocker | What it checks |
+|---|---|---|
+| M2 — setup, data loading, EDA, preprocessing | `checks/check_m2.py` | Notebook structure, top-to-bottom execution, data shapes, duplicate removal, stratified split, scaler fitted on train only, rendered charts |
+
 ## Status
-- [x] Project setup and README
-- [ ] Notebook: setup, data loading, EDA, preprocessing
-- [ ] Notebook: classification & regression comparisons
-- [ ] Notebook: model saving, example prediction, conclusion
-- [ ] Full Colab run, README update, push
+- [x] Project setup, README and dataset
+- [x] M2 — Notebook: setup, data loading, EDA, preprocessing (`checks/check_m2.py` passes, 17 checks)
+- [ ] M3 — Notebook: classification & regression comparisons
+- [ ] M4 — Notebook: model saving, example prediction, conclusion
+- [ ] M5 — Full Colab run, README update, push
