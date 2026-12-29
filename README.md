@@ -6,7 +6,8 @@ A single self-contained Google Colab notebook loads the UCI Wine Quality dataset
 
 ## Dataset
 - **Source:** [UCI Machine Learning Repository — Wine Quality](https://archive.ics.uci.edu/dataset/186/wine+quality) (Cortez et al., 2009)
-- **Samples:** 1,599 red + 4,898 white vinho verde wines, downloaded at runtime
+- **Local copy:** included in the repository under [`data/`](data/) (`winequality-red.csv` and `winequality-white.csv`) so the exact dataset used is visible in the repo; the notebook loads these files directly
+- **Samples:** 1,599 red + 4,898 white vinho verde wines
 - **Features:** 11 physicochemical properties + wine type
 - **Target:** `quality` score (3–9)
 - **Classification label:** `good` if `quality >= 7`, else `not good`
@@ -19,6 +20,9 @@ A single self-contained Google Colab notebook loads the UCI Wine Quality dataset
 ```
 wine-quality-prediction/
 ├── README.md
+├── data/
+│   ├── winequality-red.csv         # 1,599 red wine samples
+│   └── winequality-white.csv       # 4,898 white wine samples
 ├── wine_quality_prediction.ipynb   # main deliverable (to be created)
 ├── models/                         # trained artifacts (generated, git-ignored)
 └── .gitignore
