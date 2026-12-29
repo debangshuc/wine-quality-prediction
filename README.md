@@ -1,6 +1,6 @@
 # Wine Quality Prediction
 
-Basic machine learning project (college / IBM joint internship) that predicts wine quality from physicochemical lab measurements.
+Basic machine learning project that predicts wine quality from physicochemical lab measurements.
 
 A single self-contained Google Colab notebook loads the UCI Wine Quality dataset (red + white), explores the data, trains and compares a few standard models for **binary classification** (good vs not-good) and **regression** (numeric quality score), saves the best models, and shows an example prediction.
 
