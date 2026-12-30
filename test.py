@@ -66,7 +66,7 @@ WHITE_ROWS = 3961
 GOOD_ROWS = 1009
 TRAIN_ROWS = 4256
 TEST_ROWS = 1064
-MIN_CHARTS = 9
+MIN_CHARTS = 10
 
 CLF_MODELS = {
     "Logistic Regression": "scaled",
@@ -327,7 +327,7 @@ def check_models(ns: dict) -> None:
     clf_table_ok = isinstance(clf_results, pd.DataFrame)
     expected_clf_models = {k for k in CLF_MODELS if k != "XGBoost" or xgb_installed}
     if clf_table_ok:
-        required = {"Features", "Accuracy", "Precision", "Recall", "F1", "ROC-AUC"}
+        required = {"Features", "Accuracy", "Precision", "Recall", "F1", "ROC-AUC", "PR-AUC"}
         missing_cols = sorted(required - set(clf_results.columns))
         missing_models = sorted(expected_clf_models - set(clf_results.index))
         extra_models = sorted(set(clf_results.index) - expected_clf_models)
@@ -347,7 +347,7 @@ def check_models(ns: dict) -> None:
     clf_values_ok = False
     clf_detail = "clf_results missing"
     if clf_table_ok:
-        metric_cols = ["Accuracy", "Precision", "Recall", "F1", "ROC-AUC"]
+        metric_cols = ["Accuracy", "Precision", "Recall", "F1", "ROC-AUC", "PR-AUC"]
         values = clf_results[metric_cols].to_numpy(dtype=float)
         in_range = bool(np.all(values >= 0.0) and np.all(values <= 1.0))
         p = clf_results["Precision"].to_numpy(dtype=float)
@@ -417,6 +417,7 @@ def check_models(ns: dict) -> None:
             score = positive_scores(best_model, X_te)
             from sklearn.metrics import (
                 accuracy_score,
+                average_precision_score,
                 f1_score,
                 precision_score,
                 recall_score,
@@ -429,6 +430,7 @@ def check_models(ns: dict) -> None:
                 "Recall": recall_score(y_test_cls, pred),
                 "F1": f1_score(y_test_cls, pred),
                 "ROC-AUC": roc_auc_score(y_test_cls, score),
+                "PR-AUC": average_precision_score(y_test_cls, score),
             }
             row = clf_results.loc[best_name]
             table_match = all(abs(float(row[col]) - float(recomputed[col])) < 1e-9 for col in recomputed)
@@ -441,6 +443,7 @@ def check_models(ns: dict) -> None:
                     "Recall": recall_score(y_test_cls, best_pred),
                     "F1": f1_score(y_test_cls, best_pred),
                     "ROC-AUC": roc_auc_score(y_test_cls, best_score),
+                    "PR-AUC": average_precision_score(y_test_cls, best_score),
                 }
                 stored_match = all(
                     abs(float(row[col]) - float(stored_metrics[col])) < 1e-9 for col in stored_metrics
@@ -627,6 +630,56 @@ def check_models(ns: dict) -> None:
         "XGBoost availability flag matches the environment and the comparison tables",
         xgb_ok,
         f"installed={xgb_installed}, XGB_AVAILABLE={xgb_flag}",
+    )
+
+    # ------------------------------------------------ cross-validation summaries
+    def cv_summary_ok(summary, metrics):
+        return (
+            isinstance(summary, pd.DataFrame)
+            and {"Mean", "Std"} <= set(summary.columns)
+            and set(metrics) <= set(summary.index)
+            and np.isfinite(summary.loc[metrics, ["Mean", "Std"]].to_numpy(dtype=float)).all()
+        )
+
+    cv_clf = value("cv_clf_summary")
+    clf_cv_metrics = ["Accuracy", "F1", "ROC-AUC", "PR-AUC"]
+    clf_cv_ok = cv_summary_ok(cv_clf, clf_cv_metrics)
+    if clf_cv_ok:
+        means = cv_clf.loc[clf_cv_metrics, "Mean"].to_numpy(dtype=float)
+        stds = cv_clf.loc[clf_cv_metrics, "Std"].to_numpy(dtype=float)
+        clf_cv_ok = bool(np.all(means >= 0.0) and np.all(means <= 1.0) and np.all(stds >= 0.0))
+        clf_cv_detail = ", ".join(
+            f"{metric}={cv_clf.loc[metric, 'Mean']:.3f}+/-{cv_clf.loc[metric, 'Std']:.3f}"
+            for metric in ["F1", "ROC-AUC", "PR-AUC"]
+        )
+    else:
+        clf_cv_detail = "cv_clf_summary missing or invalid"
+    record(
+        "5-fold CV summary for the best classifier is valid (Accuracy, F1, ROC-AUC, PR-AUC)",
+        clf_cv_ok,
+        clf_cv_detail,
+    )
+
+    cv_reg = value("cv_reg_summary")
+    reg_cv_metrics = ["MAE", "RMSE", "R2"]
+    reg_cv_ok = cv_summary_ok(cv_reg, reg_cv_metrics)
+    if reg_cv_ok:
+        means = cv_reg.loc[reg_cv_metrics, "Mean"].to_numpy(dtype=float)
+        stds = cv_reg.loc[reg_cv_metrics, "Std"].to_numpy(dtype=float)
+        reg_cv_ok = bool(
+            means[0] >= 0.0 and means[1] >= 0.0 and means[2] <= 1.0
+            and np.all(stds >= 0.0)
+        )
+        reg_cv_detail = ", ".join(
+            f"{metric}={cv_reg.loc[metric, 'Mean']:.3f}+/-{cv_reg.loc[metric, 'Std']:.3f}"
+            for metric in reg_cv_metrics
+        )
+    else:
+        reg_cv_detail = "cv_reg_summary missing or invalid"
+    record(
+        "5-fold CV summary for the best regressor is valid (MAE, RMSE, R2)",
+        reg_cv_ok,
+        reg_cv_detail,
     )
 
 
@@ -1023,7 +1076,7 @@ def check_standalone() -> None:
             if proc is not None and proc.stderr.strip():
                 print("--- stderr (tail) ---")
                 print(tail(proc.stderr))
-            record("standalone run output integrity (no errors, all 9 charts)", False, "execution failed")
+            record(f"standalone run output integrity (no errors, all {MIN_CHARTS} charts)", False, "execution failed")
             record("standalone run uses GitHub data fallback and creates full outputs", False, "execution failed")
             return
 
@@ -1031,7 +1084,7 @@ def check_standalone() -> None:
         image_count = int(result.get("images", 0))
         output_ok = image_count >= MIN_CHARTS
         record(
-            "standalone run output integrity (no errors, all 9 charts)",
+            f"standalone run output integrity (no errors, all {MIN_CHARTS} charts)",
             output_ok,
             f"errors=[], images={image_count}",
         )
